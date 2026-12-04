@@ -1,0 +1,12 @@
+# Geography
+- Mortal world (GEO-00): name unknown. One third destroyed in main narrative.
+- Illandor (GEO-01): transcontinental region, a slice of the world; boundaries and scale unknown.
+- Valencog (LOC-C): High Elven city, seat of influential king. Ancient tree at center, city built symbiotically around it. Tree wilts for first time in history. Royal court and massive courtyard garden with wondrous plants, flowers and trees. Seeds of IT trying to propagate.
+- Fallbrook: elven town, cult brings first amulet, IT takes hold, warzone and Brandek's death. Walled gateway; fires, casualties and civilian screams.
+- Kingsport: human civilization center, roads and rivers converge; High King's seat, later symbolic.
+- Lyrwood: Elven Enclave, living forest realm; relation to Valencog unknown.
+- Mas Kul Fa': dwarven city, Gorin and Brandek's home.
+- Emerald Isles: rocky coastal fishing village origin of Eirik; regional relationship unknown.
+- Lions Den: dangerous waters where Mary's Mourn operated; exact spelling/geography as source.
+- Iron Citadel: Baulubius's historical stronghold.
+- Smiths' Hall, Jeweler's Vault, Architect's Citadel: historical dwarven guild cities.

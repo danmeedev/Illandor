@@ -1,0 +1,4 @@
+# Cosmology
+Source 001: In the beginning only the void and eternal consciousness of Vel Adul. Yearning for life overcomes solitude; the first word brings forth the universe. Before Illandor, pure energy without form or limit; time meaningless. Vel Adul shapes layered reality beyond one world.
+Source 019: Vel Adul transcends time and space, source of existence, creation, fate and the infinite cycle. Absolute power, generally subtle providence, free will granted to creation. All beings part of the greater design. Symbol: infinite spiral with central eye (no canonical artwork).
+Author: Vel Adul can intervene directly but generally delegates; his moral perspective encompasses the largest and smallest picture. Chosen mortals may refuse; he can choose another. Many chosen are intended to cross paths. See Author-Only for restricted cosmology; do not expose it in audience material.
