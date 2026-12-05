@@ -1,4 +1,8 @@
-# Session 1 — The Muster
+# The Fallbrook Muster
+
+Run this later in the campaign, when IT takes hold in Fallbrook. If the party arrives together, Clover asks where the crew can help instead of introducing strangers to one another. Keep the individual introductions if new characters are joining at the muster.
+
+**Run time:** About three hours, depending on table pace. Allow 20 minutes for the muster, 35–45 for the landing, 45–60 for the crew’s next move, and 30–45 for the evacuation and close. The added incidents and NPC assignments are provisional for the campaign.
 
 ## The bell
 
@@ -28,12 +32,46 @@ A second runner calls Clover back to the square. He gives the crew his spare rop
 
 > “Where should I send help?”
 
-Let the party decide. If there’s time, play out their choice. If time is short, end on their commitment and begin next week as they act on it.
+The witness is **Cora Wrenhall**, the foreman overseeing repairs to the landing stairs. She was checking the worksite when the strangers passed. She can walk back to the square and give her account. She has someone from her crew unaccounted for, and wants the party to check the storehouse.
 
-- **Storehouse.** A jammed door has people trapped inside. They can reach a lakeside window if the crew can give them a way down. Ask who speaks to them and who sets up the escape.
-- **Uphill.** The witness can point toward a lane where the armed strangers turned out of sight. Start with signs of hurried passage and let the crew decide how far to follow. If they reach the gate or pursue the amulet, play out their intervention and record what happens.
-- **Square.** Clover can act on a specific request for help. Ask the crew what they tell him, who can corroborate it, and whether they want their account sent onward.
+Let the party pick a lead or split between two. After each group resolves one action, switch to the other. If someone asks about the third lead later, tell them how it has changed since the rescue.
+
+### Storehouse · Get the class out
+
+> Someone knocks three times from behind the door. A child’s voice calls, “We’re all still here.” Another voice says, “Count again, Jem.”
+
+**Nori Ashbank**, the teacher, sheltered here with pupils **Jem and Ginger Willowford** and **Mara Fernhall**. The jammed door opens inward against a fallen rack. At the lakeside window, someone small can squeeze through, but there’s a drop toward the water. A handcart outside can serve as a step, stretcher, or counterweight.
+
+- **Talk through the door.** Nori can get the children clear of the rack. Jem knows which window opens. Ginger has a key to the side yard, and Mara knows the shortcut from there to the Silver Lantern.
+- **Get inside.** Players can work the rack loose, use the window, offer a spell, or find their own entrance. If the rack shifts badly, the lamp breaks and smoke pushes the group toward the window. Give someone a chance to put out the flame or guide people through.
+- **Get clear.** Nori wants to walk the children to the inn, where the Willowfords can take them in. One adult can lead them up a clear route while others make sure the yard is safe. If the party came late, Nori has already got the children to the window and needs help with the last stretch.
+
+### Uphill · Follow the strangers
+
+> A wheel has cut a fresh rut through spilled flour. It runs up the lane toward a shuttered bakery. On the other side of the corner, somebody says, “Forget the cart. We can carry it from here.”
+
+**Finn Fernhall**, the baker, saw the strangers stop to shift their load. He got indoors with his apprentice, **Tovin Ashbank**, and will talk if someone tells him who’s asking. He can point out a side passage that comes out ahead of the strangers. Tovin is trying to persuade him to leave through the back. Finn wants word of Mara first.
+
+Put two armed lookouts at the foot of the steps, with a carrier already out of easy reach. Their goal is to delay pursuit and leave. The party can question them, slip through the passage, offer safe withdrawal, or fight for control of the steps. If combat starts, end the encounter when the crew secures passage or the lookouts get away or surrender. Give players watching the exits, protecting Finn and Tovin, or following the carrier something concrete to do each round.
+
+Even if the strangers leave, the crew can find a discarded cart with a linen strap caught on it and get Finn’s firsthand account. A captured lookout knows where they were supposed to take the load. Decide that destination from the party’s route and what you want to play next. Leave the object’s identity open until the crew has a way to establish it.
+
+### Square · Put the muster to work
+
+> The clerk has two lists on the same scrap of paper. “These are the people we thought were at the landing. These are the people we’ve actually seen.” You can tell from the gaps that some names are on both.
+
+Clover can send one available watch pair and a cart. Ask the party what would help most. The Silver Lantern will put people up if the route is open, but **Pippin and Albie Willowford** are looking for their children. The party can reconcile the landing list with Cora, organize an escort, or bring a firsthand account to the clerk. If they send a report, ask what they can vouch for and who carries it. The clerk can keep a copy even if nobody is available to leave town tonight.
+
+## Finale · The last cart
+
+Use this when the crew has pursued a lead and is ready to regroup. The last cart is taking injured people and evacuees toward the Silver Lantern. Water and mud have cut across the lane, and the wheel nearest the ditch is starting to sink. From uphill someone calls, “Wait! We’re coming!” Choose who is calling based on play. It might be Nori’s group, Finn and Tovin, or another family following the muster bell.
+
+The crew can brace or unload the cart, take people through the side yard, or abandon the cart and escort everyone on foot. Make the goal explicit: **get the people off the lane and under cover**. Give one part of the table the cart, one the people on foot, and one the route ahead. Earlier choices should matter. The watch pair can hold the route if the crew sent them. Mara’s shortcut can save time. If they already cleared the road, move straight to the reunion at the inn and let that earlier work pay off.
+
+If time is short, run the last cart as one decision and one consequence. If there’s room, give the party a choice about leaving a lookout, recovering something important from the cart, or going back for a person they promised to help.
 
 ## Close the session
 
-Ask what the crew did together that they’ll remember. Record survivors, promises, gear, and XP awarded. If somebody sends word toward Valencog, record the wording or gist as the sender knows it. Leave travel time and the court’s response open until they matter in play.
+At the Silver Lantern, give one person a moment to respond to what the crew did. Albie might be counting blankets while the children tell the rescue story badly enough that someone has to correct them. If a child is still missing, let the family ask what the crew last saw.
+
+Ask what the crew did together that they’ll remember. Record survivors, promises, gear, and XP awarded. If somebody sends word toward Valencog, record the wording or gist as the sender knows it. Leave travel time and the court’s response open until they matter in play. For next week, pick up the lead the players actually pursued or the promise they made at the inn.

@@ -1,0 +1,32 @@
+# Illandor source accuracy review
+
+Reviewed the [50-entry source archive](../original_source/brandek-mas-kul-fa-all-sources-backup.md) against the current workspace and [map](../Illandor.jpg). This is a DM reference with screenplay spoilers. The archive is preserved as a historical source. The [canon policy](../Profiles.md) gives priority to explicit author corrections. File links below follow the current checkout, where some filenames differ from their headings.
+
+## Archive §§1–14 · Creation and pantheon
+
+- **Superseded (§§1–4, 50).** The archive sometimes treats Illandor as a world. Current geography treats it as a transcontinental region of an unnamed mortal world. The plane descriptions, exact shaping dates, regional creation assignments, and formal celestial realm names remain older source details. [Geography](../Concurrent-Events.md) · [Cosmology](../Races.md)
+- **Supported in substance (§§5–12).** Vel Adul is the creator. Selàr, Brysüll, Kryazt, Ystarvïl, and Prime are associated with the peoples and domains in the current pantheon notes. The archive’s complete titles, heraldry, relic powers, and sacred covenants remain source claims. The map also labels an island Dogul Shatha, so the shared name alone establishes no relationship to Vel Adul’s relic. Vathrandir is an older name for the central tree of Valencog. Its moral-balance function is a source claim. Prime’s spelling remains open. [Pantheon](../Master-Timeline.md)
+- **Corrected and open (§§6, 12–14).** There are nine Vydar. Aislin serves Vel Adul alone, and Korthak serves Brysüll. The one-per-god/domain scheme, Prime’s dormant Vydar, and mortal-form vulnerability remain unconfirmed. The archive dates the creation of the Vydar to year 9,500, and year 9,500 has no confirmation in the current historical notes. Prime’s literal imprisonment in the Capsule is superseded by the celestial cell and the three amulets. [Pantheon](../Master-Timeline.md) · [Artifacts](../Pantheon.md)
+
+## Archive §§15–29 · History
+
+- **Working chronology (§§15–19, 21–23, 25–29).** The broad sequence of unity, discord, rebellion, imprisonment, reflection, and isolation is present in both accounts. Keep the dates as historical source ranges. The archive gives about year 12,000 for the rise of the High Kingdoms and years 20,000–25,000 for the emergence of the High Kingship. Those entries might refer to different developments. The relationship stays open. The duplicated Era of Shadows label, duration of isolation, and the relationship between the older divide and the present-day 3,000 years of differences need reconciliation. Treat the Treaty of Ironwood, ledger disputes, and institutional specifics as older source details. [Historical chronology](../Major-Arcs.md) · [Open questions](../Valencog.fountain)
+- **Conflicting placement (§§3, 15, 19, 23–24).** The early orc origin conflicts with the later Shadows account of their creation. The archive also places the War of Shattered Pacts both around year 10,500 and in the year 15,000–18,000 divide. Keep both claims in the source record. The compendium gives neither a fixed date. [Historical chronology](../Major-Arcs.md)
+- **Superseded mechanics (§§12, 17, 20).** The archive’s star-ore lattice, wards, inscription, and Watchers are older accounts. The Creator’s Capsule refers to three amulets meant to form a single item. Prime is held in a celestial cell. The Fallbrook crystal’s connection to the amulet, activation status of the amulet, and the precise order of events remain open. [Artifacts](../Pantheon.md) · [Narrative timeline](../Scene-Registry.md)
+
+## Archive §§30–47 · Peoples and characters
+
+- **Supported with qualifications (§§30–35).** The current notes support the broad traditions of Kingsport, the elven enclaves, dwarven guilds, and hobbit communities. Treat the detailed governing offices and cultural generalizations as source claims. The archive’s claim that orcs lack altruism conflicts with current notes recording orcs who opposed Prime. Lyrwood’s relationship to Valencog remains open. [Peoples](../Unresolved-Threads.md)
+- **Supported (§§36–39, 42).** Brandek is Gorin’s oldest friend. Gorin is the former Master Blacksmith of Mas Kul Fa’, son of Kulrad and chosen by Brysüll. Aislin and Korthak’s patrons and Geldri’s service with Eirik are supported. Gorin’s alias Duvain Firestone, family guardianship, confirmed reforging role, and Korthak as his confirmed guide remain source-only. [Character profiles](../Geography.md)
+- **Older outcomes and identifiers (§§40–41, 43–47).** Cale’s failed assassination and the cult name are unconfirmed. Eirik taking a singular Capsule from Belrook conflicts with the current artifact structure and remains unresolved. Belrook’s death and precise artifact role are open. Evie’s ancestry and use of magic remain open. The archive’s Aelwyn surname and age, Thalindor admitting Evie personally, and Rowan Greenbriar’s biography have only archive support in this checkout. Rowan stays out of the player handouts. [Character profiles](../Geography.md) · [Open questions](../Valencog.fountain)
+
+## Archive §§48–50 · Map and places
+
+- **Map-supported.** Dentraw contains Fallbrook, Lake Valen, and Valencog. Fallbrook is southwest of Valencog. Tigrande lies across the water to the east and includes Kingsport. The map depicts Lion’s Den and the Emerald Isles as distinct nearby features. The map cannot establish travel time, jurisdiction, or how Eirik’s village relates to the archipelago. [Map](../Illandor.jpg)
+- **Source-only.** The island or harbor details and rock-feature names for Lion’s Den, the Gloaming Hills watchtower, and the prince’s archive name Thalion Val’duran remain older source claims. The current character registry leaves the prince unnamed. [Geography](../Concurrent-Events.md) · [Character registry](../Cosmology.md)
+
+## Session continuity
+
+In the screenplay, Brandek holds the Fallbrook gate so the party can escape, Prime gains the first amulet, and the raven reaches Valencog after that loss. The report’s contents and what the king infers remain open. In the campaign, the players create their own protagonists and make their own choices during the muster. Record what actually happens at the table in the campaign log before treating it as campaign history.
+
+FB-A and the private resolution stay in the author-only workspace notes. Their contents are outside the compendium data.

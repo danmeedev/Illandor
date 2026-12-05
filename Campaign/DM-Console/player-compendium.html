@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Illandor · Player Compendium</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="compendium.js" type="module"></script>
+</head>
+<body data-audience="player">
+  <header>
+    <div><p class="campaign">ILLANDOR</p><h1>Player Compendium</h1></div>
+    <p class="hint">Setting and character creation handouts</p>
+  </header>
+  <main>
+    <section aria-label="Find entries">
+      <div class="actions">
+        <label>Search lore <input id="query" type="search" placeholder="Fallbrook, Clover, Lake Valen…"></label>
+        <label>Category <select id="category"><option value="">All categories</option></select></label>
+        
+      </div>
+      <p id="result-count" role="status"></p>
+    </section>
+    <div id="entries" class="lore-grid"></div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "fallbrook": {
+    "name": "Fallbrook", "blocks": 4,
+    "peoples": ["Elf", "Elf", "Elf", "Human", "Dwarf", "Hobbit", "Orc"],
+    "districts": ["Lower Landing", "Upper Streets", "Muster Square", "Lakeside Road"],
+    "projects": ["Replace the landing stairs", "Clear the uphill drains", "Repair the square’s well", "Resurface the lakeside road"]
+  },
+  "valencog": {
+    "name": "Valencog", "blocks": 3,
+    "peoples": ["Elf", "Elf", "Elf", "Elf", "Human", "Dwarf", "Hobbit", "Orc"],
+    "districts": ["Garden Approach", "Outer Gate", "Market Steps"],
+    "projects": ["Repair a retaining wall", "Replace the gate lamps", "Rebuild a market stair"]
+  },
+  "kingsport": {
+    "name": "Kingsport", "blocks": 3,
+    "peoples": ["Human", "Human", "Human", "Elf", "Dwarf", "Hobbit", "Orc"],
+    "districts": ["Wharf Road", "Learning House Lane", "Upper Market"],
+    "projects": ["Replace a wharf capstan", "Reopen a public reading room", "Repair the market cistern"]
+  },
+  "mas-kul-fa": {
+    "name": "Mas Kul Fa’", "blocks": 2,
+    "peoples": ["Dwarf", "Dwarf", "Dwarf", "Human", "Elf", "Hobbit", "Orc"],
+    "districts": ["Forge Walk", "Lower Galleries"],
+    "projects": ["Service a ventilation shaft", "Repair a freight lift"]
+  }
+}

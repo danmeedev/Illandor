@@ -18,6 +18,8 @@ Open [the console](http://localhost:8765/) in desktop Chrome, and use the same b
 
 ## Records
 
+**Open compendium** opens a separate tab so a session can stay open. Search or filter the lore there. Use **Player view** to preview shareable entries or **Download handout** to send an individual text file to a player. The server is local to your computer. Share the handout downloads and keep the DM console local. The [source review](../Compendium-Source-Review.md) records continuity decisions behind the entries.
+
 Campaign metadata, transcripts, and notes stay in local browser storage. Audio clips are stored in IndexedDB in the same browser profile. Download audio separately from the campaign JSON. The JSON contains the roster, game state, logs, and transcripts and can be imported into another profile. Its recording references point to audio in the original profile, so keep the audio exports alongside it. Each export saves one file per clip in the selected session. If asked, allow multiple downloads.
 
 Speech is transcribed as a single mic feed. Suggestions use rules on individual transcript lines. They can miss facts, pick up jokes, or lack context. XP changes require approval. Use manual notes for speaker attribution, proper names, and facts the transcript missed. If live transcription fails while the audio recorder is running, the console keeps capturing audio and reports the interruption.

@@ -2,9 +2,9 @@
 
 ## Party roster
 
-Record each player’s character, their reason for answering the muster, XP total, and any gear or relationship worth carrying forward.
+Record each player’s character, their reason for being on Wharf Road, XP total, and any gear or relationship worth carrying forward.
 
-## Session 1 — The Muster
+## Session 1 — The Wharf Closure
 
 - **Date and attendance**
 - **XP awarded and for what**

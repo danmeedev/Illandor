@@ -29,3 +29,8 @@ article p { margin: .3rem 0; }
 #roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
 #roster article { display: grid; gap: .5rem; }
 @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+a { color: #f2cf91; }
+.lore-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.lore-entry { background: #1b2822; border: 1px solid #405148; border-radius: .85rem; padding: 1.15rem; }
+.lore-entry small { color: #e2bd7c; }
+.lore-entry p { margin: .7rem 0; line-height: 1.55; white-space: pre-line; }
