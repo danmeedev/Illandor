@@ -81,11 +81,15 @@ def rehearsal(base, key):
     assert set(ivy()["characters"]) == {"2"} and "key" not in ivy()["characters"]["2"]
     ivy("move", players=["1"], location="berth", status=400)
     dm("move", players=["1", "2", "3"], location="berth")
-    dm("start", location="berth")
+    dm("start", location="berth", players=["1", "2"])
+    assert moth()["encounter"] is None
+    moth("initiative", total=8, status=400)
+    dm("participant_add", player="3")
     ivy("initiative", total=22)
     rowan("initiative", total=14)
     moth("initiative", total=8)
-    dm("enemy", name="Rusk Pell", total=17)
+    dm("enemy", name="Rusk Pell", total=17, max_hp=18, notes="Private: stands down if the steward rules.")
+    rusk = dm()["encounter"]["enemies"][0]["id"]
     assert not moth()["encounter"]["enemies"]
     rowan("declare", text="Tie the cart to the nearest bollard with my rope.")
     rope = rowan()["actions"][-1]["id"]
@@ -96,6 +100,10 @@ def rehearsal(base, key):
     chalk = ivy()["actions"][-1]["id"]
     dm("ruling", id=chalk, decision="approve")
     dm("begin")
+    dm("enemy_hp", id=rusk, total=-8)
+    assert dm()["encounter"]["enemies"][0]["hp"] == 10
+    assert "Private:" not in json.dumps(rowan()["encounter"])
+    assert "max_hp" not in json.dumps(rowan()["encounter"])
     assert [turn["name"] for turn in dm()["encounter"]["order"]] == ["Ivy", "Rusk Pell", "Rowan the Cart Prophet", "Moth"]
     dm("ruling", id=rope, decision="resolve", text="Cart stopped.", status=400)
     dm("ruling", id=chalk, decision="resolve", text="Rusk checks the order. The lane is open.")
@@ -107,6 +115,27 @@ def rehearsal(base, key):
     moth("withdraw", id=moth()["actions"][-1]["id"])
     dm("next")
     assert dm()["encounter"]["round"] == 2
+    dm("enemy_edit", id=rusk, name="Rusk Pell", total=26, hp=10, max_hp=18)
+    assert dm()["encounter"]["order"][0]["id"] == "2"
+    dm("enemy", name="Loyal Hand", total=18, max_hp=9)
+    hand = dm()["encounter"]["enemies"][-1]["id"]
+    dm("enemy_hp", id=hand, total=-12)
+    assert dm()["encounter"]["enemies"][-1]["hp"] == 0
+    dm("next")
+    current = dm()["encounter"]
+    assert current["order"][current["turn"]]["id"] == hand
+    dm("enemy_remove", id=hand)
+    current = dm()["encounter"]
+    assert current["order"][current["turn"]]["id"] == rusk
+    moth("declare", text="Distract the cargo boss with a goose.")
+    dm("participant_remove", player="3")
+    assert moth()["encounter"] is None
+    assert moth()["actions"][-1]["status"] == "withdrawn"
+    dm("participant_add", player="3", total=8)
+    for _ in range(3):
+        dm("next")
+    current = dm()["encounter"]
+    assert (current["round"], current["turn"], current["order"][0]["id"]) == (3, 0, rusk)
     dm("end")
     dm("adjust", player="1", field="xp", total=25)
     dm("adjust", player="2", field="hp", total=-2)
@@ -131,4 +160,4 @@ if __name__ == "__main__":
             assert dm()["ledger"] == ledger
         finally:
             stop(process)
-    print("Three-seat HTTP rehearsal passed. Purchases, privacy, turn gating, and restart persistence verified.")
+    print("Three-seat HTTP rehearsal passed. Combatant changes, enemy HP, privacy, turns, and restart persistence verified.")

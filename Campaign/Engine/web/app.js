@@ -118,10 +118,11 @@ screen.addEventListener("submit", event => {
   const data = { ...Object.fromEntries(fields), kind };
   if (id) data.id = id;
   if (item) Object.assign(data, { item, quantity: 1 });
-  for (const field of ["total", "price", "quantity"]) {
-    if (fields.has(field)) data[field] = Number(fields.get(field));
+  for (const field of ["total", "price", "quantity", "max_hp", "hp"]) {
+    if (fields.get(field) === "") delete data[field];
+    else if (fields.has(field)) data[field] = Number(fields.get(field));
   }
-  if (kind === "move") data.players = fields.getAll("players");
+  if (kind === "move" || kind === "start") data.players = fields.getAll("players");
   command(data);
 });
 
@@ -133,6 +134,51 @@ screen.addEventListener("click", event => {
   box.focus();
 });
 
+screen.addEventListener("change", event => {
+  if (!event.target.matches('form[data-kind="start"] select[name="location"]')) return;
+  for (const checkbox of event.target.form.querySelectorAll('input[name="players"]')) {
+    const present = checkbox.dataset.location === event.target.value;
+    checkbox.disabled = !present;
+    checkbox.checked = present;
+  }
+});
+
+function combatantControls(view) {
+  const encounter = view.encounter;
+  const active = encounter.phase === "active";
+  const players = encounter.participants.map(id => {
+    const name = view.characters[id].name;
+    const total = encounter.initiative[id];
+    const target = input("Player seat", "player", id, "hidden");
+    return "<article>" + p(name + " · " + (total ?? "Waiting for initiative")) +
+      form("participant_initiative", "Set initiative", target + input("Initiative total", "total", total, "number")) +
+      form("participant_remove", "Remove " + name, target) + "</article>";
+  });
+  const nearby = Object.entries(view.characters)
+    .filter(([id, pc]) => pc.location === encounter.location && !encounter.participants.includes(id))
+    .map(([id, pc]) => [id, pc.name]);
+  const join = nearby.length ? form("participant_add", "Add player", select("Player at this location", "player", nearby) +
+    input("Initiative total" + (active ? "" : " (optional)"), "total", "", "number", active)) : "";
+  const enemies = encounter.enemies.map(enemy => {
+    const hp = enemy.hp === undefined ? "HP untracked" : enemy.hp + "/" + enemy.max_hp + " HP";
+    return "<article><h3>" + e(enemy.name) + "</h3>" + p(hp + (enemy.hp === 0 ? " · At 0 HP" : "")) +
+      (enemy.hp === undefined ? "" : actionForm("enemy_hp", "Apply HP change", enemy.id,
+        input("HP change (− damage, + healing)", "total", "", "number"))) +
+      '<details data-panel="enemy-' + e(enemy.id) + '"><summary>Edit enemy</summary>' +
+      actionForm("enemy_edit", "Save enemy", enemy.id, input("Name", "name", enemy.name) +
+        input("Initiative total", "total", enemy.initiative, "number") +
+        input("Max HP", "max_hp", enemy.max_hp ?? 10, "number") +
+        input("Current HP", "hp", enemy.hp ?? 10, "number") + area("DM notes and conditions", "notes", enemy.notes, false)) +
+      actionForm("enemy_remove", "Remove " + enemy.name, enemy.id) + "</details></article>";
+  });
+  const initiatives = active ? p("Initiative edits take effect next round. New combatants join in initiative order.") : "";
+  return initiatives + '<details data-panel="participants"><summary>Manage players (' +
+    encounter.participants.length + ")</summary>" + players.join("") + join + "</details>" +
+    "<h3>Enemies</h3>" + enemies.join("") +
+    form("enemy", "Add enemy", input("Enemy", "name") + input("Initiative total", "total", "", "number") +
+      input("Max HP", "max_hp", 10, "number") + input("Starting HP (optional)", "hp", "", "number", false));
+}
+
 function encounterPanel(view) {
   const encounter = view.encounter;
   if (!encounter) return section("Encounter", p("No active encounter."));
@@ -141,8 +187,7 @@ function encounterPanel(view) {
   if (encounter.phase === "setup") {
     const contents = dm
       ? encounter.participants.map(id => p(view.characters[id].name + " · " + (encounter.initiative[id] ?? "waiting"))).join("") +
-        encounter.enemies.map(enemy => p(enemy.name + " · " + enemy.initiative)).join("") +
-        form("enemy", "Add enemy", input("Enemy", "name") + input("Initiative total", "total", "", "number")) +
+        combatantControls(view) +
         group("row", form("begin", "Begin encounter", "", "", true) + form("end", "End encounter"))
       : form("initiative", "Submit initiative", input("Initiative total", "total", encounter.initiative[view.actor], "number"), "", true);
     return section("Initiative · " + place, p("Roll physical dice and enter your total.") + contents);
@@ -152,7 +197,7 @@ function encounterPanel(view) {
     '<p class="turn">' + e(current.id === view.actor ? "Your turn" : current.name + " is up") + "</p><ol>" +
     encounter.order.map(turn => '<li class="' + (turn === current ? "turn" : "") + '">' +
       e(turn.name + (dm ? " · " + turn.initiative : "")) + "</li>").join("") + "</ol>" +
-    (dm ? group("row", form("next", "Next turn", "", "", true) + form("end", "End encounter")) : ""));
+    (dm ? group("row", form("next", "Next turn", "", "", true) + form("end", "End encounter")) + combatantControls(view) : ""));
 }
 
 function actionPanel(view) {
@@ -223,8 +268,12 @@ function dmPage(view) {
       '<label><input type="checkbox" name="players" value="' + e(id) + '">' +
       e(pc.name + " · " + view.locations[pc.location].name) + "</label>").join("") +
       select("Destination", "location", places), "", true) + links + form("seat", "Add player seat", input("Character name", "name")));
+  const startPlayers = seats.map(([id, pc]) => '<label><input type="checkbox" name="players" value="' + e(id) +
+    '" data-location="' + e(pc.location) + '"' + (pc.location === places[0][0] ? " checked" : " disabled") + ">" +
+    e(pc.name + " · " + view.locations[pc.location].name) + "</label>").join("");
   const encounter = view.encounter ? encounterPanel(view) :
-    section("Encounter", form("start", "Call for initiative", select("Encounter location", "location", places), "", true));
+    section("Encounter", p("Choose a location and uncheck anyone sitting out.") +
+      form("start", "Call for initiative", select("Encounter location", "location", places) + startPlayers, "", true));
   const privateNotes = section("Private messages", form("clue", "Send privately",
     select("Player", "player", players) + area("Message", "text")) +
     [...view.clues].reverse().slice(0, 8).map(clue => p(view.characters[clue.player].name + " · " + clue.text)).join(""));
@@ -246,7 +295,9 @@ function paint(view, force = false) {
   fingerprint = signature;
   leave.hidden = false;
   title.textContent = view.actor === "dm" ? "DM Table" : view.characters[view.actor].name;
+  const expanded = new Set([...screen.querySelectorAll("details[open][data-panel]")].map(panel => panel.dataset.panel));
   screen.innerHTML = view.actor === "dm" ? dmPage(view) : playerPage(view);
+  for (const panel of screen.querySelectorAll("details[data-panel]")) panel.open = expanded.has(panel.dataset.panel);
 }
 
 connect();

@@ -22,7 +22,13 @@ python -B Campaign/Engine/server.py --host 0.0.0.0
 
 Open the printed DM link and give each player their own link from **Player seat links**. If those links show the wrong network address, substitute the DM computer’s local IPv4 address before sharing them. If Windows Firewall prompts, allow the server on the private network where you play. Keep the server on your local network. It uses HTTP and seat keys and is designed for playtests at the table.
 
-You can add seats from the DM screen. The included locations are Wharf Road, the Bent Lantern, Brookwell General Store, and the private berth. One encounter runs at a time. Its participants stay at that location until you end it. Split-off players can keep submitting actions in their own scenes. Player stats and conditions are free text. The DM applies mechanical changes to HP, XP, and coin, and can add or remove items.
+You can add seats from the DM screen. The included locations are Wharf Road, the Bent Lantern, Brookwell General Store, and the private berth. One encounter runs at a time. Split-off players can keep submitting actions in their own scenes. Player stats and conditions are free text. The DM applies mechanical changes to HP, XP, and coin, and can add or remove items.
+
+## Manage an encounter
+
+- Choose the location and uncheck anyone sitting out before you call for initiative. Use **Manage players** to add or remove characters during setup or play. To add a player during combat, enter their initiative total. Remove a character from the encounter before moving their seat elsewhere.
+- Add enemies during setup or combat. Set max HP and optionally starting HP. Use a signed **HP change** for damage or healing, or open **Edit enemy** to change the name, current and maximum HP, initiative, or private notes. At 0 HP, the enemy stays on the list until you remove it.
+- Initiative corrections take effect at the start of the next round. New combatants are inserted without changing whose turn it is. If they enter above the current turn in initiative, they first act next round. Removing the current combatant advances to the next one.
 
 ## Three-player rehearsal
 

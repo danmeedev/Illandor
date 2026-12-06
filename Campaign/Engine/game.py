@@ -60,7 +60,7 @@ def snapshot(state, actor):
             encounter = {
                 **encounter, "enemies": [enemy["name"] for enemy in encounter["enemies"]]
                 if encounter["phase"] == "active" else [],
-                "order": [{key: value for key, value in turn.items() if key != "initiative"}
+                "order": [{key: turn[key] for key in ("id", "name", "enemy")}
                           for turn in encounter["order"]],
                 "initiative": {actor: encounter["initiative"][actor]} if actor in encounter["initiative"] else {},
             }
@@ -171,8 +171,6 @@ def move_players(state, data):
     if encounter and any(player in encounter["participants"] for player in players):
         if location != encounter["location"]:
             raise GameError("End the encounter before moving its participants to a different location.")
-    if encounter and location == encounter["location"] and any(player not in encounter["participants"] for player in players):
-        raise GameError("End the encounter before bringing in players from another location.")
     for player in dict.fromkeys(players):
         character = state["characters"][player]
         if character["location"] != location:
@@ -181,6 +179,65 @@ def move_players(state, data):
                     entry.update(status="withdrawn", note="Location changed. Declare again if needed.")
             character["location"] = location
             record(state, player, "Moved to " + LOCATIONS[location]["name"] + ".")
+
+
+def turn_key(turn):
+    return -turn["initiative"], turn["id"]
+
+
+def end_encounter(state):
+    identity = state["encounter"]["id"]
+    for entry in state["actions"]:
+        if entry["encounter"] == identity and entry["status"] in OPEN:
+            entry.update(status="withdrawn", note="Encounter ended.")
+    state["encounter"] = None
+
+
+def add_turn(encounter, turn):
+    order = encounter["order"]
+    current = order[encounter["turn"]]
+    order.append(turn)
+    order.sort(key=turn_key)
+    encounter["turn"] = order.index(current)
+
+
+def remove_turn(state, identity):
+    encounter = state["encounter"]
+    if encounter["phase"] != "active":
+        return
+    order = encounter["order"]
+    index = next(index for index, turn in enumerate(order) if turn["id"] == identity)
+    order.pop(index)
+    if not order:
+        end_encounter(state)
+        return
+    if index < encounter["turn"]:
+        encounter["turn"] -= 1
+    if encounter["turn"] == len(order):
+        start_round(encounter)
+
+
+def start_round(encounter):
+    for turn in encounter["order"]:
+        source = next(enemy for enemy in encounter["enemies"] if enemy["id"] == turn["id"]) if turn["enemy"] else None
+        turn["initiative"] = source["initiative"] if source else encounter["initiative"][turn["id"]]
+    encounter["order"].sort(key=turn_key)
+    encounter["turn"] = 0
+    encounter["round"] += 1
+
+
+def enemy_details(data, existing=None):
+    existing = existing or {}
+    maximum = integer(data.get("max_hp", existing.get("max_hp") or 10), 1, 99999)
+    notes = data.get("notes", existing.get("notes", ""))
+    if not isinstance(notes, str) or len(notes) > 2500:
+        raise GameError("Keep enemy notes under 2,500 characters.")
+    return {
+        "name": required(data.get("name", existing.get("name")), "an enemy name"),
+        "initiative": integer(data.get("total", existing.get("initiative")), -10, 100),
+        "max_hp": maximum, "hp": integer(data.get("hp", existing.get("hp", maximum)), 0, maximum),
+        "notes": notes,
+    }
 
 
 def encounter_action(state, data):
@@ -192,9 +249,11 @@ def encounter_action(state, data):
         location = data.get("location")
         if location not in LOCATIONS:
             raise GameError("Choose an encounter location.")
-        players = [key for key, pc in state["characters"].items() if pc["location"] == location]
-        if not players:
-            raise GameError("Move players to that location first.")
+        present = [key for key, pc in state["characters"].items() if pc["location"] == location]
+        selected = data.get("players", present)
+        if not isinstance(selected, list) or not selected or any(key not in present for key in selected):
+            raise GameError("Choose at least one player at the encounter location.")
+        players = list(dict.fromkeys(selected))
         state["encounter"] = {
             "id": uuid4().hex, "location": location, "phase": "setup", "participants": players,
             "initiative": {}, "enemies": [], "order": [], "turn": 0, "round": 1,
@@ -202,29 +261,71 @@ def encounter_action(state, data):
         return
     if not encounter:
         raise GameError("Start an encounter first.")
-    if kind == "enemy" and encounter["phase"] == "setup":
-        encounter["enemies"].append({
-            "name": required(data.get("name"), "an enemy name"),
-            "initiative": integer(data.get("total"), -10, 100), "id": uuid4().hex,
-        })
+    active = encounter["phase"] == "active"
+    if kind == "enemy":
+        enemy = {**enemy_details(data), "id": uuid4().hex}
+        encounter["enemies"].append(enemy)
+        if active:
+            add_turn(encounter, {"id": enemy["id"], "name": enemy["name"], "initiative": enemy["initiative"], "enemy": True})
+    elif kind in {"enemy_edit", "enemy_remove", "enemy_hp"}:
+        enemy = next((entry for entry in encounter["enemies"] if entry["id"] == data.get("id")), None)
+        if enemy is None:
+            raise GameError("Enemy not found.")
+        if kind == "enemy_remove":
+            encounter["enemies"].remove(enemy)
+            remove_turn(state, enemy["id"])
+        elif kind == "enemy_hp":
+            if "hp" not in enemy:
+                raise GameError("Set this enemy’s HP first.")
+            change = integer(data.get("total"), -99999, 99999)
+            enemy["hp"] = max(0, min(enemy["max_hp"], enemy["hp"] + change))
+        else:
+            enemy.update(enemy_details(data, enemy))
+            for turn in encounter["order"]:
+                if turn["id"] == enemy["id"]:
+                    turn["name"] = enemy["name"]
+    elif kind in {"participant_add", "participant_remove", "participant_initiative"}:
+        player = data.get("player")
+        if player not in state["characters"]:
+            raise GameError("Choose a player.")
+        pc = state["characters"][player]
+        if kind == "participant_add":
+            if pc["location"] != encounter["location"] or player in encounter["participants"]:
+                raise GameError("Choose a player at this location who has not already joined.")
+            total = data.get("total")
+            if active or total is not None:
+                encounter["initiative"][player] = integer(total, -10, 100)
+            encounter["participants"].append(player)
+            if active:
+                add_turn(encounter, {"id": player, "name": pc["name"], "initiative": total, "enemy": False})
+        elif player not in encounter["participants"]:
+            raise GameError("That player is outside this encounter.")
+        elif kind == "participant_initiative":
+            encounter["initiative"][player] = integer(data.get("total"), -10, 100)
+        else:
+            encounter["participants"].remove(player)
+            encounter["initiative"].pop(player, None)
+            for entry in state["actions"]:
+                if entry["player"] == player and entry["encounter"] == encounter["id"] and entry["status"] in OPEN:
+                    entry.update(status="withdrawn", note="Character left the encounter.")
+            remove_turn(state, player)
     elif kind == "begin" and encounter["phase"] == "setup":
-        if len(encounter["initiative"]) != len(encounter["participants"]):
+        if not encounter["participants"] or len(encounter["initiative"]) != len(encounter["participants"]):
             raise GameError("Each participating player needs an initiative total.")
         turns = [
             {"id": key, "name": state["characters"][key]["name"], "initiative": total, "enemy": False}
             for key, total in encounter["initiative"].items()
         ]
-        turns.extend({**enemy, "enemy": True} for enemy in encounter["enemies"])
-        encounter.update(phase="active", order=sorted(turns, key=lambda turn: (-turn["initiative"], turn["id"])))
+        turns.extend({**{key: enemy[key] for key in ("id", "name", "initiative")}, "enemy": True}
+                     for enemy in encounter["enemies"])
+        encounter.update(phase="active", order=sorted(turns, key=turn_key))
     elif kind == "next" and encounter["phase"] == "active":
-        encounter["turn"] = (encounter["turn"] + 1) % len(encounter["order"])
-        if not encounter["turn"]:
-            encounter["round"] += 1
+        if encounter["turn"] + 1 == len(encounter["order"]):
+            start_round(encounter)
+        else:
+            encounter["turn"] += 1
     elif kind == "end":
-        for entry in state["actions"]:
-            if entry["encounter"] == encounter["id"] and entry["status"] in OPEN:
-                entry.update(status="withdrawn", note="Encounter ended.")
-        state["encounter"] = None
+        end_encounter(state)
     else:
         raise GameError("That encounter command is unavailable right now.")
 
@@ -248,7 +349,8 @@ def dm_action(state, data):
         price = integer(data.get("price"), 0, 99999)
         quantity = integer(data.get("quantity"), 0, 99999)
         state["stores"].setdefault(location, {})[item] = {"price": price, "quantity": quantity}
-    elif kind in {"start", "enemy", "begin", "next", "end"}:
+    elif kind in {"start", "enemy", "enemy_edit", "enemy_remove", "enemy_hp", "participant_add", "participant_remove",
+                  "participant_initiative", "begin", "next", "end"}:
         encounter_action(state, data)
     elif kind in {"clue", "adjust"}:
         player = data.get("player")

@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fallbrook DM Console</title>
+  <title>Illandor DM Console</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" type="module"></script>
 </head>
 <body>
   <header>
-    <div><p class="campaign">THE FALLBROOK MUSTER</p><h1>DM Console</h1></div>
+    <div><p class="campaign">ILLANDOR</p><h1>DM Console</h1></div>
     <div class="actions"><a href="http://localhost:8766/" target="_blank" rel="noopener">Open game table</a><a href="compendium.html" target="_blank" rel="noopener">Open compendium</a><button id="backup">Export campaign</button><button id="restore">Import campaign</button><input id="backup-file" type="file" accept=".json" hidden></div>
   </header>
   <main>
@@ -26,17 +26,22 @@
         <button id="start" class="primary">Start recording</button>
         <button id="stop" disabled>Stop</button>
         <button id="dm-focus" aria-pressed="false" disabled>DM focus</button>
-        <button id="playback">Load audio</button>
-        <button id="audio-download">Export audio</button>
-        <button id="transcript-download">Export transcript</button>
       </div>
       <p class="hint">Use a mic that can hear the table. Let everyone know before recording. Live transcription may send mic audio to your browser’s speech service.</p>
       <p id="status" role="status"></p>
+      <div class="actions">
+        <label>Recording <select id="recordings"></select></label>
+        <button id="playback">Load audio</button>
+        <button id="audio-download">Export audio clip</button>
+        <button id="transcript-download">Export transcript</button>
+        <button id="report-download">Export DM recap</button>
+      </div>
       <audio id="audio" controls hidden></audio>
     </section>
     <div class="columns">
       <section aria-labelledby="transcript-heading">
         <h2 id="transcript-heading">Transcript</h2>
+        <label>Find in transcript <input type="search" id="transcript-search"></label>
         <div id="transcript" tabindex="0" aria-label="Session transcript"></div>
         <p id="interim"></p>
         <form id="manual" class="actions">
@@ -46,10 +51,11 @@
       </section>
       <section aria-labelledby="state-heading">
         <h2 id="state-heading">Game state</h2>
-        <label>Current location <input id="location" placeholder="Fallbrook, lower landing"></label>
+        <label>Current location <input id="location" placeholder="Kingsport, Wharf Road"></label>
         <label>Open threads and current situation <textarea id="situation" rows="4"></textarea></label>
         <h3>Session log</h3>
         <p class="hint">Suggestions come from the conversation. Use DM focus while narrating to mark that stretch for closer review. Review suggestions whenever you’re ready.</p>
+        <label>Show entries <select id="event-filter"><option value="all">All entries</option><option value="pending">Needs review</option><option value="applied">Saved to log</option><option value="dismissed">Dismissed</option></select></label>
         <div id="events"></div>
         <form id="note" class="actions">
           <label>Quick note <input name="line" required></label>
@@ -59,6 +65,7 @@
     </div>
     <section aria-labelledby="roster-heading">
       <h2 id="roster-heading">Party roster</h2>
+      <p class="hint">DM record only. Enter mechanical changes in Illandor Table if players are using it.</p>
       <form id="character" class="actions">
         <label>Player <input name="player" required></label>
         <label>Character <input name="character" required></label>

@@ -1,5 +1,6 @@
 import { suggest, applyEvent } from "./tracking.js";
 import { saveChunk, readRecording } from "./audio-store.js";
+import { sessionReport } from "./session-report.js";
 
 const key = "fallbrook-campaign-v1";
 const $ = id => document.getElementById(id);
@@ -10,7 +11,7 @@ const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let capture;
 let playbackUrl;
 let state = {
-  version: 1, selected: "", location: "Fallbrook", situation: "", roster: [], sessions: [],
+  version: 1, selected: "", location: "Kingsport, Wharf Road", situation: "", roster: [], sessions: [],
 };
 
 function notice(message = "") {
@@ -27,7 +28,7 @@ function save() {
 }
 
 function addSession() {
-  const item = { id: uid(), title: state.sessions.length ? "Session " + (state.sessions.length + 1) : "The Fallbrook Muster", lines: [], events: [], recordings: [] };
+  const item = { id: uid(), title: state.sessions.length ? "Session " + (state.sessions.length + 1) : "The Wharf Closure", lines: [], events: [], recordings: [] };
   state.sessions.push(item);
   state.selected = item.id;
 }
@@ -35,9 +36,11 @@ function addSession() {
 const string = value => typeof value === "string";
 const idList = items => Array.isArray(items) && items.every(item => item && string(item.id)) &&
   new Set(items.map(item => item.id)).size === items.length;
-const validState = data => data?.version === 1 && string(data.location) && string(data.situation) &&
-  idList(data.roster) && data.roster.every(item => [item.name, item.player, item.notes].every(string) && Number.isSafeInteger(item.xp) && item.xp >= 0) &&
+const validSnapshot = data => data && string(data.location) && string(data.situation) &&
+  idList(data.roster) && data.roster.every(item => [item.name, item.player, item.notes].every(string) && Number.isSafeInteger(item.xp) && item.xp >= 0);
+const validState = data => data?.version === 1 && validSnapshot(data) &&
   idList(data.sessions) && data.sessions.some(item => item.id === data.selected) && data.sessions.every(item =>
+    (item.snapshot === undefined || validSnapshot(item.snapshot)) &&
     string(item.title) && Array.isArray(item.recordings) && item.recordings.every(string) &&
     Array.isArray(item.lines) && item.lines.every(line => line && string(line.text) && string(line.at)) &&
     Array.isArray(item.events) && item.events.every(event => event && string(event.at) &&
@@ -74,14 +77,33 @@ function option(text, value) {
 }
 
 function renderLine(line) {
+  const query = $("transcript-search").value.trim().toLowerCase();
+  if (!line.text.toLowerCase().includes(query)) return;
   const row = el("article");
-  row.append(el("time", new Date(line.at).toLocaleTimeString() + (line.focused ? " · DM focus" : "")), el("p", line.text));
+  const body = el("p", line.text);
+  row.append(el("time", new Date(line.at).toLocaleTimeString() + (line.focused ? " · DM focus" : "")), body,
+    button("Edit line", () => {
+      const updated = window.prompt("Correct this transcript line", line.text)?.trim();
+      if (!updated) return;
+      line.text = updated;
+      save();
+      renderTranscript();
+    }));
   $("transcript").append(row);
+}
+
+function renderTranscript() {
+  $("transcript").replaceChildren();
+  session().lines.forEach(renderLine);
 }
 
 function renderEvents() {
   $("events").replaceChildren();
+  const filter = $("event-filter").value;
+  const pending = session().events.filter(event => event.status === "pending").length;
+  $("event-filter").options[1].textContent = "Needs review (" + pending + ")";
   for (const event of session().events) {
+    if (filter !== "all" && event.status !== filter) continue;
     const row = el("article");
     const label = event.kind === "xp" ? event.name + " +" + event.amount + " XP" : event.text;
     const detail = [new Date(event.at).toLocaleTimeString(), event.category, event.focused && "DM focus", event.status].filter(Boolean);
@@ -94,7 +116,7 @@ function renderEvents() {
           applyEvent(event, state.roster);
           save();
           renderEvents();
-          renderRoster();
+          if (event.kind === "xp") renderRoster();
         } catch (error) {
           notice(error.message);
         }
@@ -103,10 +125,18 @@ function renderEvents() {
         save();
         renderEvents();
       }));
+      if (event.kind === "note") actions.prepend(button("Edit note", () => {
+        const text = window.prompt("Edit the suggested note", event.text)?.trim();
+        if (!text) return;
+        event.text = text;
+        save();
+        renderEvents();
+      }));
       row.append(actions);
     }
     $("events").append(row);
   }
+  if (!$("events").children.length) $("events").append(el("p", "No entries to show."));
 }
 
 function rosterField(label, value, update, type = "text") {
@@ -156,7 +186,14 @@ function renderControls() {
   $("stop").disabled = !capture?.recorder || capture.stopping;
   $("dm-focus").disabled = !capture?.recorder || capture.stopping || !$("live").checked || !Recognition;
   $("dm-focus").setAttribute("aria-pressed", String(Boolean(capture?.focused)));
-  for (const id of ["playback", "audio-download"]) $(id).disabled = Boolean(capture) || !session().recordings.length;
+  for (const id of ["recordings", "playback", "audio-download"]) $(id).disabled = Boolean(capture) || !session().recordings.length;
+}
+
+function renderRecordings() {
+  const recordings = session().recordings;
+  $("recordings").replaceChildren(...(recordings.length ? recordings.map((id, index) => option("Clip " + (index + 1), id)) :
+    [option("No recordings", "")]));
+  $("recordings").value = recordings.at(-1) || "";
 }
 
 function render() {
@@ -166,8 +203,9 @@ function render() {
   $("title").value = session().title;
   $("location").value = state.location;
   $("situation").value = state.situation;
-  $("transcript").replaceChildren();
-  session().lines.forEach(renderLine);
+  $("transcript-search").value = "";
+  renderTranscript();
+  renderRecordings();
   renderEvents();
   renderRoster();
   renderControls();
@@ -192,6 +230,7 @@ function transcribe(run) {
   if (!$("live").checked || !Recognition) return;
   const recognition = new Recognition();
   run.recognition = recognition;
+  run.speechDone = Promise.resolve();
   recognition.lang = "en-US";
   recognition.continuous = true;
   recognition.interimResults = true;
@@ -219,14 +258,20 @@ function transcribe(run) {
     $("status").textContent = "Recording audio. Live transcription stopped (" + event.error + ").";
   };
   const start = () => {
+    let finished;
+    run.speechDone = new Promise(resolve => { finished = resolve; });
+    run.finishSpeech = finished;
     try {
       recognition.start();
     } catch {
+      finished();
       run.speechFailed = true;
       $("status").textContent = "Recording audio. Live transcription could not start.";
     }
   };
   recognition.onend = () => {
+    run.finishSpeech?.();
+    if (capture !== run) return;
     focusedResults.clear();
     $("interim").textContent = "";
     if (capture === run && !run.stopping && !run.speechFailed) {
@@ -250,7 +295,7 @@ $("start").onclick = async () => {
   clearPlayback();
   const item = session();
   const recording = uid();
-  const run = { pending: Promise.resolve(), stopping: false, chunks: [], audioFailed: false };
+  const run = { pending: Promise.resolve(), stopping: false, count: 0, unsaved: [] };
   capture = run;
   renderControls();
   $("status").textContent = "Waiting for microphone permission…";
@@ -260,10 +305,17 @@ $("start").onclick = async () => {
     run.recorder = recorder;
     recorder.ondataavailable = event => {
       if (!event.data.size) return;
-      const index = run.chunks.push(event.data) - 1;
-      run.pending = run.pending.then(() => saveChunk(item.id, recording, index, event.data)).catch(() => {
-        run.audioFailed = true;
-        notice("Audio storage failed. An emergency audio download will start when you stop.");
+      const index = run.count++;
+      run.pending = run.pending.then(async () => {
+        if (!run.unsaved.length) {
+          try {
+            await saveChunk(item.id, recording, index, event.data);
+            return;
+          } catch {
+            notice("Audio storage failed. An emergency audio download will start when you stop.");
+          }
+        }
+        run.unsaved.push(event.data);
       });
     };
     recorder.onerror = () => notice("The recorder reported an error. Audio already captured will be saved if available.");
@@ -271,13 +323,28 @@ $("start").onclick = async () => {
       run.stopping = true;
       try { run.recognition?.stop(); } catch { /* Recognition may already have ended. */ }
       await run.pending;
-      if (run.audioFailed) {
-        const blob = new Blob(run.chunks, { type: recorder.mimeType });
-        download(blob, "fallbrook-recovered." + audioExtension(blob));
+      if (run.speechDone) {
+        await Promise.race([run.speechDone, new Promise(resolve => setTimeout(resolve, 1500))]);
       }
+      if (run.unsaved.length) {
+        try {
+          const saved = await readRecording(item.id, recording);
+          const blob = new Blob([saved, ...run.unsaved], { type: recorder.mimeType });
+          download(blob, fileStem(item.title) + "-recovered." + audioExtension(blob));
+        } catch {
+          const blob = new Blob(run.unsaved, { type: recorder.mimeType });
+          download(blob, fileStem(item.title) + "-unsaved-chunks." + audioExtension(blob));
+          notice("Earlier audio could not be read. The downloaded audio chunks may need repair.");
+        }
+      }
+      if (!run.count) {
+        item.recordings = item.recordings.filter(id => id !== recording);
+        save();
+      }
+      renderRecordings();
       release(run);
-      $("status").textContent = run.audioFailed ? "Recording ended. Check your downloads for the recovered audio." :
-        run.chunks.length ? "Recording saved." : "Recording ended with no audio.";
+      $("status").textContent = run.unsaved.length ? "Recording ended. Check your downloads for recovered audio." :
+        run.count ? "Recording saved." : "Recording ended with no audio.";
     };
     recorder.start(5000);
     item.recordings.push(recording);
@@ -298,7 +365,7 @@ $("stop").onclick = () => {
   capture.stopping = true;
   $("status").textContent = "Saving recording…";
   renderControls();
-  capture.recorder.stop();
+  if (capture.recorder.state !== "inactive") capture.recorder.stop();
 };
 
 $("dm-focus").onclick = () => {
@@ -326,17 +393,18 @@ const audioExtension = blob => blob.type.includes("mp4") ? "m4a" : blob.type.inc
 
 async function useAudio(exporting) {
   const item = session();
+  const recording = $("recordings").value;
   try {
-    for (const [index, recording] of item.recordings.entries()) {
-      if (!exporting && index !== item.recordings.length - 1) continue;
+    const index = item.recordings.indexOf(recording);
+    if (index >= 0) {
       const blob = await readRecording(item.id, recording);
       if (!blob.size) {
-        notice("One or more audio clips are unavailable in this browser profile.");
-        continue;
+        notice("This audio clip is unavailable in this browser profile.");
+        return;
       }
       if (exporting) {
-        download(blob, "fallbrook-recording-" + (index + 1) + "." + audioExtension(blob));
-      } else if (session() === item && !capture) {
+        download(blob, fileStem(item.title) + "-clip-" + (index + 1) + "." + audioExtension(blob));
+      } else if (session() === item && !capture && $("recordings").value === recording) {
         clearPlayback();
         playbackUrl = URL.createObjectURL(blob);
         $("audio").src = playbackUrl;
@@ -350,9 +418,18 @@ async function useAudio(exporting) {
 
 $("playback").onclick = () => useAudio(false);
 $("audio-download").onclick = () => useAudio(true);
+$("recordings").onchange = clearPlayback;
+$("transcript-search").oninput = renderTranscript;
+$("event-filter").onchange = renderEvents;
+const fileStem = title => title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "illandor-session";
 $("transcript-download").onclick = () => {
   const content = session().lines.map(line => "[" + line.at + "] " + line.text).join("\n");
-  download(new Blob([content], { type: "text/plain" }), "fallbrook-transcript.txt");
+  download(new Blob([content], { type: "text/plain" }), fileStem(session().title) + "-transcript.txt");
+};
+$("report-download").onclick = () => {
+  const item = session();
+  const snapshot = item.id === state.sessions.at(-1).id ? state : item.snapshot;
+  download(new Blob([sessionReport(item, snapshot)], { type: "text/markdown" }), fileStem(item.title) + "-dm-recap.md");
 };
 $("backup").onclick = () => download(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), "fallbrook-campaign.json");
 $("restore").onclick = () => $("backup-file").click();
@@ -373,6 +450,8 @@ $("backup-file").onchange = async event => {
   }
 };
 $("new-session").onclick = () => {
+  const latest = state.sessions.at(-1);
+  latest.snapshot = structuredClone({ location: state.location, situation: state.situation, roster: state.roster });
   addSession();
   save();
   render();
