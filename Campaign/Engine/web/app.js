@@ -264,6 +264,9 @@ function dmPage(view) {
       '</a> <input value="' + url + '" readonly aria-label="Invite link for ' + e(pc.name) + '"></p>';
   }).join("") + "</details>";
   const roster = section("Players and locations",
+    '<details data-panel="create-room"><summary>Create room</summary>' +
+    form("room", "Create room", input("Room name", "name") +
+      area("Quick actions (optional, one per line)", "actions", "", false)) + "</details>" +
     form("move", "Move selected players", seats.map(([id, pc]) =>
       '<label><input type="checkbox" name="players" value="' + e(id) + '">' +
       e(pc.name + " · " + view.locations[pc.location].name) + "</label>").join("") +

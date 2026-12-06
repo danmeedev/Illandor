@@ -80,8 +80,14 @@ def rehearsal(base, key):
     assert rowan()["clues"] == [] and rowan()["actions"] == []
     assert set(ivy()["characters"]) == {"2"} and "key" not in ivy()["characters"]["2"]
     ivy("move", players=["1"], location="berth", status=400)
-    dm("move", players=["1", "2", "3"], location="berth")
-    dm("start", location="berth", players=["1", "2"])
+    created = dm("room", name="Berth Office", actions="Search the ledger\nQuestion the clerk")
+    office = next(key for key, room in created["locations"].items() if room["name"] == "Berth Office")
+    dm("room", name="berth office", status=400)
+    dm("stock", location=office, item="Blank receipt", price=1, quantity=1)
+    dm("move", players=["1", "2", "3"], location=office)
+    assert moth()["locations"][office]["actions"] == ["Search the ledger", "Question the clerk"]
+    assert moth()["shop"]["Blank receipt"]["quantity"] == 1
+    dm("start", location=office, players=["1", "2"])
     assert moth()["encounter"] is None
     moth("initiative", total=8, status=400)
     dm("participant_add", player="3")
@@ -158,6 +164,7 @@ if __name__ == "__main__":
             assert dm()["characters"]["2"]["hp"] == 8
             assert dm()["characters"]["3"]["inventory"] == {"Goose feather": 1}
             assert dm()["ledger"] == ledger
+            assert any(room["name"] == "Berth Office" for room in dm()["locations"].values())
         finally:
             stop(process)
     print("Three-seat HTTP rehearsal passed. Combatant changes, enemy HP, privacy, turns, and restart persistence verified.")

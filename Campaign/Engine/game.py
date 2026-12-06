@@ -46,6 +46,10 @@ def authorize(state, key):
     raise GameError("Sign in using a seat link from the DM.")
 
 
+def locations(state):
+    return {**LOCATIONS, **state.get("rooms", {})}
+
+
 def snapshot(state, actor):
     dm = actor == "dm"
     characters = {
@@ -66,7 +70,7 @@ def snapshot(state, actor):
             }
     location = characters.get(actor, {}).get("location")
     return {
-        "actor": actor, "characters": characters, "locations": LOCATIONS, "encounter": encounter,
+        "actor": actor, "characters": characters, "locations": locations(state), "encounter": encounter,
         "shop": state["stores"].get(location, {}), "stores": state["stores"] if dm else None,
         "actions": [entry for entry in state["actions"] if dm or entry["player"] == actor],
         **{field: [entry for entry in state[field] if dm or entry["player"] == actor][-120:]
@@ -162,9 +166,10 @@ def find_action(state, identity):
 
 def move_players(state, data):
     location = data.get("location")
+    available = locations(state)
     players = data.get("players")
     encounter = state["encounter"]
-    if location not in LOCATIONS or not isinstance(players, list) or not players or any(
+    if location not in available or not isinstance(players, list) or not players or any(
         player not in state["characters"] for player in players
     ):
         raise GameError("Choose players and a destination.")
@@ -178,7 +183,7 @@ def move_players(state, data):
                 if entry["player"] == player and entry["status"] in OPEN:
                     entry.update(status="withdrawn", note="Location changed. Declare again if needed.")
             character["location"] = location
-            record(state, player, "Moved to " + LOCATIONS[location]["name"] + ".")
+            record(state, player, "Moved to " + available[location]["name"] + ".")
 
 
 def turn_key(turn):
@@ -247,7 +252,7 @@ def encounter_action(state, data):
         if encounter:
             raise GameError("Finish the current encounter first.")
         location = data.get("location")
-        if location not in LOCATIONS:
+        if location not in locations(state):
             raise GameError("Choose an encounter location.")
         present = [key for key, pc in state["characters"].items() if pc["location"] == location]
         selected = data.get("players", present)
@@ -341,9 +346,18 @@ def dm_action(state, data):
         }
     elif kind == "move":
         move_players(state, data)
+    elif kind == "room":
+        name = required(data.get("name"), "a room name")
+        if any(room["name"].casefold() == name.casefold() for room in locations(state).values()):
+            raise GameError("A room already has that name.")
+        presets = data.get("actions", "")
+        if not isinstance(presets, str) or len(presets) > 500:
+            raise GameError("Keep room actions under 500 characters total.")
+        actions = list(dict.fromkeys(line.strip() for line in presets.splitlines() if line.strip()))
+        state.setdefault("rooms", {})[uuid4().hex] = {"name": name, "actions": actions}
     elif kind == "stock":
         location = data.get("location")
-        if location not in LOCATIONS:
+        if location not in locations(state):
             raise GameError("Choose a shop location.")
         item = required(data.get("item"), "an item name")
         price = integer(data.get("price"), 0, 99999)

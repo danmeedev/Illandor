@@ -26,6 +26,8 @@ You can add seats from the DM screen. The included locations are Wharf Road, the
 
 ## Manage an encounter
 
+Open **Create room** under **Players and locations** to add a place during play. Enter a name and, optionally, one quick-action button per line. The room is saved with the campaign and appears in the destination, encounter, and shop menus. Players can still use the free-text action box when a room has no quick actions.
+
 - Choose the location and uncheck anyone sitting out before you call for initiative. Use **Manage players** to add or remove characters during setup or play. To add a player during combat, enter their initiative total. Remove a character from the encounter before moving their seat elsewhere.
 - Add enemies during setup or combat. Set max HP and optionally starting HP. Use a signed **HP change** for damage or healing, or open **Edit enemy** to change the name, current and maximum HP, initiative, or private notes. At 0 HP, the enemy stays on the list until you remove it.
 - Initiative corrections take effect at the start of the next round. New combatants are inserted without changing whose turn it is. If they enter above the current turn in initiative, they first act next round. Removing the current combatant advances to the next one.
