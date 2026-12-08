@@ -3,7 +3,7 @@
 - Illandor (GEO-01): transcontinental region, a slice of the world; boundaries and scale unknown.
 - Valencog (LOC-C): High Elven city, seat of influential king. Ancient tree at center, city built symbiotically around it. Tree wilts for first time in history. Royal court and massive courtyard garden with wondrous plants, flowers and trees. Seeds of IT trying to propagate.
 - Fallbrook: elven town, cult brings first amulet, IT takes hold, warzone and Brandek's death. Walled gateway; fires, casualties and civilian screams.
-- Kingsport: human civilization center, roads and rivers converge; High King's seat, later symbolic.
+- Kingsport: human capital city on the Tigrande coast where roads and waterways converge. Historic seat of the High King, whose wider authority later weakened. The tabletop campaign opens on Wharf Road here.
 - Lyrwood: Elven Enclave, living forest realm; relation to Valencog unknown.
 - Mas Kul Fa': dwarven city, Gorin and Brandek's home.
 - Emerald Isles: rocky coastal fishing village origin of Eirik; regional relationship unknown.

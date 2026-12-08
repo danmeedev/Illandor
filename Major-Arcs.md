@@ -19,3 +19,8 @@ Source 005 Shadows (10,000–15,000): once-just Baulubius sees harm from free ch
 Source 004 Reflection: healing, religious reform, Vydar withdraw, orcs lose guiding voice, humans fragment, elves/hobbits withdraw, sacred conflict landmarks, philosophical reflection on choice and duty.
 Source 003 Isolation: alliances crumble, elves close territories, dwarves fortify, human High King symbolic, hobbits self-sufficient. Stereotypes and border skirmishes. War of Shattered Pacts referenced, placement unknown.
 Historical names, overlapping eras, orc origin and duration of racial divisions require reconciliation; do not silently change dates.
+
+## Recovered history candidates
+
+- **The Silver Crusade (source date about 27,500 years after Creation).** High priests of Ystarvïl rally several human kingdoms around a campaign framed as a religious duty. The recovered entry describes military expansion, settlements and outposts on contested land, and an eventual collapse under logistical strain and factional disputes. It leaves a legacy of strengthened ties among some noble houses and distrust across borders. Keep the date, scope, and later institutional consequences provisional. This is an older historical event with its own stated causes. No connection to IT is established. [Recovered entry](original_source/Obsidian-Recovery/The%20Silver%20Crusade.md)
+- **War of Shattered Pacts and Treaty of Ironwood.** The recovered war entry gives about year 10,500. The previous archive also places the war in the Great Racial Divide, around 15,000–18,000. The recovered treaty account puts Ironwood after the establishment of the High Kingship, while the prior archive dates the treaty to 15,000–18,000. Leave the dates open.
